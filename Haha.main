@@ -1,0 +1,749 @@
+--// - Evade Pro - (Optimized & Clean Compact Version)
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local Camera = workspace.CurrentCamera
+local localPlayer = Players.LocalPlayer
+
+-- Xóa UI cũ nếu có tránh lỗi trùng lặp
+if game:GetService("CoreGui"):FindFirstChild("NguyenHub") then
+	game:GetService("CoreGui").NguyenHub:Destroy()
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "NguyenHub"
+screenGui.Parent = game:GetService("CoreGui")
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.ResetOnSpawn = false
+
+-- Floating Icon (Nút thu nhỏ nổi trên màn hình)
+local floatingButton = Instance.new("TextButton")
+floatingButton.Name = "FloatingIcon"
+floatingButton.Size = UDim2.new(0, 38, 0, 38)
+floatingButton.Position = UDim2.new(0, 30, 0, 30)
+floatingButton.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+floatingButton.Text = "Pro"
+floatingButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+floatingButton.TextSize, floatingButton.Font = 11, Enum.Font.GothamBold
+floatingButton.AutoButtonColor = false
+floatingButton.Visible = false
+floatingButton.Parent = screenGui
+
+local floatCorner = Instance.new("UICorner")
+floatCorner.CornerRadius = UDim.new(0, 8)
+floatCorner.Parent = floatingButton
+
+local floatStroke = Instance.new("UIStroke")
+floatStroke.Color = Color3.fromRGB(255, 255, 255)
+floatStroke.Transparency = 0.2
+floatStroke.Thickness = 1.5
+floatStroke.Parent = floatingButton
+
+-- Bảng menu chính thu gọn (320x210)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 320, 0, 210)
+mainFrame.Position = UDim2.new(0.5, -160, 0.5, -105)
+mainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0, 8)
+uiCorner.Parent = mainFrame
+
+local uiStroke = Instance.new("UIStroke")
+uiStroke.Color = Color3.fromRGB(255, 255, 255)
+uiStroke.Transparency = 0.2
+uiStroke.Thickness = 1.5
+uiStroke.Parent = mainFrame
+
+local rainbowToggled = true
+local currentRainbowColor = Color3.fromRGB(255, 255, 255)
+
+-- Đã bỏ toàn bộ màu đỏ, thêm cực nhiều màu mới độc đáo khác
+local customColors = {
+	Color3.fromRGB(255, 255, 255), -- Trắng Tinh Khôi
+	Color3.fromRGB(50, 150, 255),  -- Xanh Dương Đậm
+	Color3.fromRGB(50, 255, 150),  -- Xanh Ngọc Lục Bảo Sáng
+	Color3.fromRGB(255, 230, 50),   -- Vàng Kim Hoàng Gia
+	Color3.fromRGB(180, 50, 255),  -- Tím Violet Huyền Bí
+	Color3.fromRGB(255, 140, 0),    -- Cam Lửa Rực Rỡ
+	Color3.fromRGB(0, 255, 255),    -- Xanh Cyan Tương Lai
+	Color3.fromRGB(100, 255, 255),  -- Xanh Băng Giá
+	Color3.fromRGB(150, 255, 50),  -- Xanh Lá Neon Chói
+	Color3.fromRGB(255, 160, 220),  -- Tím Nhạt Pastel
+	Color3.fromRGB(255, 200, 50),   -- Vàng Hổ Phách
+	Color3.fromRGB(50, 200, 255),   -- Xanh Biển Sâu
+	Color3.fromRGB(200, 100, 255)  -- Tím Đậm Mộng Mơ
+}
+local currentColorIndex = 1
+
+local counterStroke, iconHead, iconBody, counterText, downedText
+
+task.spawn(function()
+	local hue = 0
+	while true do
+		hue = (hue + 0.003) % 1
+		local activeColor = rainbowToggled and Color3.fromHSV(hue, 0.8, 1) or customColors[currentColorIndex]
+		
+		if rainbowToggled then
+			currentRainbowColor = activeColor
+			uiStroke.Color = currentRainbowColor
+			floatStroke.Color = currentRainbowColor
+		else
+			uiStroke.Color = customColors[currentColorIndex]
+			floatStroke.Color = customColors[currentColorIndex]
+		end
+		
+		if counterStroke and iconHead and iconBody and counterText then
+			counterStroke.Color = activeColor
+			iconHead.BackgroundColor3 = activeColor
+			iconBody.BackgroundColor3 = activeColor
+			counterText.TextColor3 = activeColor
+		end
+		
+		RunService.RenderStepped:Wait()
+	end
+end)
+
+-- TopBar gọn gàng (Đã đổi tên thành - Evade Pro -)
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, 0, 0, 32)
+topBar.BackgroundColor3 = Color3.fromRGB(24, 24, 32)
+topBar.BorderSizePixel = 0
+topBar.Parent = mainFrame
+
+local topBarCorner = Instance.new("UICorner")
+topBarCorner.CornerRadius = UDim.new(0, 8)
+topBarCorner.Parent = topBar
+
+local topBarFix = Instance.new("Frame")
+topBarFix.Size = UDim2.new(1, 0, 0, 4)
+topBarFix.Position = UDim2.new(0, 0, 1, -4)
+topBarFix.BackgroundColor3 = Color3.fromRGB(24, 24, 32)
+topBarFix.BorderSizePixel = 0
+topBarFix.Parent = topBar
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, -40, 1, 0)
+titleLabel.Position = UDim2.new(0, 8, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "- Evade Pro -"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 11
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = topBar
+
+local collapseButton = Instance.new("TextButton")
+collapseButton.Size = UDim2.new(0, 22, 0, 22)
+collapseButton.Position = UDim2.new(1, -26, 0.5, -11)
+collapseButton.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+collapseButton.Text = "-"
+collapseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+collapseButton.TextSize, collapseButton.Font = 11, Enum.Font.GothamBold
+collapseButton.AutoButtonColor = false
+collapseButton.Parent = topBar
+
+local collapseCorner = Instance.new("UICorner")
+collapseCorner.CornerRadius = UDim.new(0, 5)
+collapseCorner.Parent = collapseButton
+
+-- Sidebar nhỏ gọn
+local sidebar = Instance.new("ScrollingFrame")
+sidebar.Size = UDim2.new(0, 85, 1, -32)
+sidebar.Position = UDim2.new(0, 0, 0, 32)
+sidebar.BackgroundColor3 = Color3.fromRGB(21, 21, 28)
+sidebar.BorderSizePixel = 0
+sidebar.CanvasSize = UDim2.new(0, 0, 0, 200)
+sidebar.ScrollBarThickness = 2
+sidebar.Parent = mainFrame
+
+local sidebarLayout = Instance.new("UIListLayout")
+sidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
+sidebarLayout.Padding = UDim.new(0, 3)
+sidebarLayout.Parent = sidebar
+
+local sidebarPadding = Instance.new("UIPadding")
+sidebarPadding.PaddingTop = UDim.new(0, 5)
+sidebarPadding.PaddingLeft = UDim.new(0, 4)
+sidebarPadding.PaddingRight = UDim.new(0, 4)
+sidebarPadding.Parent = sidebar
+
+-- Content Area
+local contentArea = Instance.new("Frame")
+contentArea.Size = UDim2.new(1, -85, 1, -32)
+contentArea.Position = UDim2.new(0, 85, 0, 32)
+contentArea.BackgroundTransparency = 1
+contentArea.Parent = mainFrame
+
+local tabs = {}
+local tabButtons = {}
+local activeTabName = nil
+
+local function createTab(name)
+	local scrollingContainer = Instance.new("ScrollingFrame")
+	scrollingContainer.Size = UDim2.new(1, 0, 1, 0)
+	scrollingContainer.BackgroundTransparency = 1
+	scrollingContainer.BorderSizePixel = 0
+	scrollingContainer.CanvasSize = UDim2.new(0, 0, 0, 180)
+	scrollingContainer.ScrollBarThickness = 2
+	scrollingContainer.Visible = false
+	scrollingContainer.Parent = contentArea
+
+	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 4)
+	layout.Parent = scrollingContainer
+
+	local pad = Instance.new("UIPadding")
+	pad.PaddingRight = UDim.new(0, 4)
+	pad.Parent = scrollingContainer
+
+	tabs[name] = scrollingContainer
+
+	local tabBtn = Instance.new("TextButton")
+	tabBtn.Size = UDim2.new(1, 0, 0, 26)
+	tabBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 38)
+	tabBtn.Text = name
+	tabBtn.TextColor3 = Color3.fromRGB(160, 160, 180)
+	tabBtn.TextSize, tabBtn.Font = 10, Enum.Font.GothamMedium
+	tabBtn.AutoButtonColor = false
+	tabBtn.Parent = sidebar
+
+	local btnCorner = Instance.new("UICorner")
+	btnCorner.CornerRadius = UDim.new(0, 5)
+	btnCorner.Parent = tabBtn
+
+	tabBtn.MouseButton1Click:Connect(function()
+		for tName, tFrame in pairs(tabs) do
+			tFrame.Visible = (tName == name)
+		end
+		for _, b in pairs(tabButtons) do
+			b.BackgroundColor3 = Color3.fromRGB(28, 28, 38)
+			b.TextColor3 = Color3.fromRGB(160, 160, 180)
+		end
+		tabBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+		tabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		activeTabName = name
+	end)
+
+	tabButtons[name] = tabBtn
+
+	if not activeTabName then
+		activeTabName = name
+		scrollingContainer.Visible = true
+		tabBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+		tabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	end
+
+	return scrollingContainer
+end
+
+local function createToggleInTab(tabContainer, nameText)
+	local toggleFrame = Instance.new("Frame")
+	toggleFrame.Size = UDim2.new(1, 0, 0, 26)
+	toggleFrame.BackgroundColor3 = Color3.fromRGB(26, 26, 36)
+	toggleFrame.BorderSizePixel = 0
+	toggleFrame.Parent = tabContainer
+
+	local frameCorner = Instance.new("UICorner")
+	frameCorner.CornerRadius = UDim.new(0, 5)
+	frameCorner.Parent = toggleFrame
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, -35, 1, 0)
+	label.Position = UDim2.new(0, 6, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Text = nameText
+	label.TextColor3 = Color3.fromRGB(220, 220, 230)
+	label.TextSize = 9.5
+	label.Font = Enum.Font.GothamMedium
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Parent = toggleFrame
+
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.new(0, 24, 0, 14)
+	button.Position = UDim2.new(1, -27, 0.5, -7)
+	button.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
+	button.Text = ""
+	button.AutoButtonColor = false
+	button.Parent = toggleFrame
+
+	local btnCorner = Instance.new("UICorner")
+	btnCorner.CornerRadius = UDim.new(1, 0)
+	btnCorner.Parent = button
+
+	local circle = Instance.new("Frame")
+	circle.Size = UDim2.new(0, 8, 0, 8)
+	circle.Position = UDim2.new(0, 3, 0.5, -4)
+	circle.BackgroundColor3 = Color3.fromRGB(200, 200, 210)
+	circle.BorderSizePixel = 0
+	circle.Parent = button
+
+	local circleCorner = Instance.new("UICorner")
+	circleCorner.CornerRadius = UDim.new(1, 0)
+	circleCorner.Parent = circle
+	
+	return button, circle, toggleFrame
+end
+
+local function createButtonInTab(tabContainer, nameText)
+	local btnFrame = Instance.new("Frame")
+	btnFrame.Size = UDim2.new(1, 0, 0, 26)
+	btnFrame.BackgroundColor3 = Color3.fromRGB(26, 26, 36)
+	btnFrame.BorderSizePixel = 0
+	btnFrame.Parent = tabContainer
+
+	local frameCorner = Instance.new("UICorner")
+	frameCorner.CornerRadius = UDim.new(0, 5)
+	frameCorner.Parent = btnFrame
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, -6, 1, 0)
+	label.Position = UDim2.new(0, 6, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Text = nameText
+	label.TextColor3 = Color3.fromRGB(220, 220, 230)
+	label.TextSize = 9.5
+	label.Font = Enum.Font.GothamMedium
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Parent = btnFrame
+
+	local clickBtn = Instance.new("TextButton")
+	clickBtn.Size = UDim2.new(1, 0, 1, 0)
+	clickBtn.BackgroundTransparency = 1
+	clickBtn.Text = ""
+	clickBtn.Parent = btnFrame
+
+	return clickBtn, label
+end
+
+-- TẠO CÁC TAB
+local tabAim = createTab("ESP")
+local tabFarm = createTab("⚙️ Farm")
+local tabKhac = createTab("⚡ Khác")
+local tabTaiKhoan = createTab("👤 Tài Khoản")
+
+-- Chức năng Tab ESP
+local button2, circle2 = createToggleInTab(tabAim, "ESP Box Nhỏ")
+local buttonName, circleName = createToggleInTab(tabAim, "ESP Tên")
+local button3, circle3 = createToggleInTab(tabAim, "Đường Line")
+local button4, circle4 = createToggleInTab(tabAim, "Số Người Chơi")
+local button5, circle5 = createToggleInTab(tabAim, "Rainbow")
+local colorChangeBtn = createButtonInTab(tabAim, "🎨 Đổi Màu ESP")
+
+do
+	local targetPos = UDim2.new(1, -11, 0.5, -4)
+	local targetColor = Color3.fromRGB(80, 120, 255)
+	local circleColor = Color3.fromRGB(255, 255, 255)
+	button5.BackgroundColor3 = targetColor
+	circle5.Position = targetPos
+	circle5.BackgroundColor3 = circleColor
+end
+
+-- Chức năng Tab Farm
+local farmEventBtn = createButtonInTab(tabFarm, "🌾 Farm Event")
+local farmCongTuBtn = createButtonInTab(tabFarm, "🌾 Farm Evade")
+local farmHyperBtn = createButtonInTab(tabFarm, "🌾 Neo Hyper")
+
+-- Chức năng Tab Khác
+local button1, circle1 = createToggleInTab(tabKhac, "Fullbright")
+local fixLagBtn, circle6 = createToggleInTab(tabKhac, "⚡ Fix Lag")
+local flyGuiBtn = createButtonInTab(tabKhac, "✈️ Fly GUI V3")
+
+-- Thông tin Tab Tài Khoản
+createButtonInTab(tabTaiKhoan, "Version: 2.7.1")
+
+local _, adminLabel = createButtonInTab(tabTaiKhoan, "👑 Admin: Zin -- Noname_Roblx")
+adminLabel.TextColor3 = Color3.fromRGB(255, 215, 0)
+adminLabel.Font = Enum.Font.GothamBold
+
+local _, updateLabel = createButtonInTab(tabTaiKhoan, "🔥 Admin update: 24/7 =)")
+updateLabel.TextColor3 = Color3.fromRGB(255, 30, 80)
+updateLabel.Font = Enum.Font.GothamBold
+
+local _, comingLabel = createButtonInTab(tabTaiKhoan, "🐧 Coming soon V2.7.2")
+comingLabel.TextColor3 = Color3.fromRGB(0, 230, 255)
+comingLabel.Font = Enum.Font.GothamMedium
+
+-- LOGIC FARM
+farmEventBtn.MouseButton1Click:Connect(function()
+	pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/gumanba/Scripts/main/EvadeEvent"))() end)
+end)
+
+farmCongTuBtn.MouseButton1Click:Connect(function()
+	pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/lohelloo47-ui/CongTuMinh/main/Evade.lua"))() end)
+end)
+
+farmHyperBtn.MouseButton1Click:Connect(function()
+	pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/MITTO-m4x/Hyper_M4X_EVA/refs/heads/main/Game/EVADE/Neo_Hyper_EVADE.lua"))() end)
+end)
+
+-- LOGIC FULLBRIGHT
+local originalBrightness = Lighting.Brightness
+local originalClockTime = Lighting.ClockTime
+local originalGlobalShadows = Lighting.GlobalShadows
+local originalOutdoorAmbient = Lighting.OutdoorAmbient
+local fullbrightToggled = false
+
+button1.MouseButton1Click:Connect(function()
+	fullbrightToggled = not fullbrightToggled
+	local targetPos = fullbrightToggled and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+	local targetColor = fullbrightToggled and Color3.fromRGB(80, 120, 255) or Color3.fromRGB(50, 50, 65)
+	local circleColor = fullbrightToggled and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(200, 200, 210)
+	
+	TweenService:Create(button1, TweenInfo.new(0.15), {BackgroundColor3 = targetColor}):Play()
+	TweenService:Create(circle1, TweenInfo.new(0.15), {Position = targetPos, BackgroundColor3 = circleColor}):Play()
+	
+	if fullbrightToggled then
+		originalBrightness = Lighting.Brightness
+		originalClockTime = Lighting.ClockTime
+		originalGlobalShadows = Lighting.GlobalShadows
+		originalOutdoorAmbient = Lighting.OutdoorAmbient
+		
+		Lighting.Brightness = 2
+		Lighting.ClockTime = 14
+		Lighting.GlobalShadows = false
+		Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+	else
+		Lighting.Brightness = originalBrightness
+		Lighting.ClockTime = originalClockTime
+		Lighting.GlobalShadows = originalGlobalShadows
+		Lighting.OutdoorAmbient = originalOutdoorAmbient
+	end
+end)
+
+local espBoxToggled = false
+local espNameToggled = false
+local espLineToggled = false
+local espNumberToggled = false
+local fixLagToggled = false
+local espCache = {}
+
+-- BẢNG ĐẾM SỐ NGƯỜI CHƠI VÀ DOWNED RÕ RÀNG
+local playerCounterFrame = Instance.new("Frame")
+playerCounterFrame.Name = "PlayerCounter"
+playerCounterFrame.Size = UDim2.new(0, 36, 0, 24)
+playerCounterFrame.Position = UDim2.new(0.5, -18, 0, -10)
+playerCounterFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 22)
+playerCounterFrame.BorderSizePixel = 0
+playerCounterFrame.Visible = false
+playerCounterFrame.Parent = screenGui
+
+local counterCorner = Instance.new("UICorner")
+counterCorner.CornerRadius = UDim.new(1, 0)
+counterCorner.Parent = playerCounterFrame
+
+counterStroke = Instance.new("UIStroke")
+counterStroke.Color = Color3.fromRGB(255, 255, 255)
+counterStroke.Thickness = 1.1
+counterStroke.Parent = playerCounterFrame
+
+iconHead = Instance.new("Frame")
+iconHead.Size = UDim2.new(0, 3, 0, 3)
+iconHead.Position = UDim2.new(0, 5, 0, 7.5)
+iconHead.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+iconHead.BorderSizePixel = 0
+iconHead.Parent = playerCounterFrame
+
+local headCorner = Instance.new("UICorner")
+headCorner.CornerRadius = UDim.new(1, 0)
+headCorner.Parent = iconHead
+
+iconBody = Instance.new("Frame")
+iconBody.Size = UDim2.new(0, 6, 0, 4.5)
+iconBody.Position = UDim2.new(0, 3.5, 0, 12)
+iconBody.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+iconBody.BorderSizePixel = 0
+iconBody.Parent = playerCounterFrame
+
+local bodyCorner = Instance.new("UICorner")
+bodyCorner.CornerRadius = UDim.new(0.5, 0.5, 0.5, 0.5)
+bodyCorner.Parent = iconBody
+
+counterText = Instance.new("TextLabel")
+counterText.Size = UDim2.new(1, -11, 1, 0)
+counterText.Position = UDim2.new(0, 11, 0, 0)
+counterText.BackgroundTransparency = 1
+counterText.Text = "0"
+counterText.TextColor3 = Color3.fromRGB(255, 255, 255)
+counterText.TextSize = 9.5
+counterText.Font = Enum.Font.GothamBold
+counterText.TextXAlignment = Enum.TextXAlignment.Left
+counterText.Parent = playerCounterFrame
+
+downedText = Instance.new("TextLabel")
+downedText.Size = UDim2.new(0, 0, 1, 0)
+downedText.Position = UDim2.new(1, 3, 0, 0)
+downedText.BackgroundTransparency = 1
+downedText.Text = ""
+downedText.TextColor3 = Color3.fromRGB(255, 50, 50)
+downedText.TextSize = 10
+downedText.Font = Enum.Font.GothamBold
+downedText.TextXAlignment = Enum.TextXAlignment.Left
+downedText.Visible = false
+downedText.Parent = playerCounterFrame
+
+local fpsText = Drawing.new("Text")
+fpsText.Visible = false
+fpsText.Size = 14
+fpsText.Center = false
+fpsText.Outline = true
+fpsText.Color = Color3.fromRGB(0, 255, 100)
+fpsText.Font = Drawing.Fonts.UI
+fpsText.Position = Vector2.new(15, 80)
+
+local function createDrawingESP(player)
+	if player == localPlayer then return end
+	local box = Drawing.new("Square")
+	box.Visible = false
+	box.Thickness = 1.2
+	box.Color = currentRainbowColor
+	box.Filled = false
+	
+	local name = Drawing.new("Text")
+	name.Visible = false
+	name.Size = 10
+	name.Center = true
+	name.Outline = true
+	name.Color = currentRainbowColor
+	name.Font = Drawing.Fonts.UI
+	
+	local line = Drawing.new("Line")
+	line.Visible = false
+	line.Thickness = 1.2
+	line.Color = currentRainbowColor
+	
+	espCache[player] = {Box = box, Name = name, Line = line}
+end
+
+local function removeDrawingESP(player)
+	if espCache[player] then
+		pcall(function()
+			espCache[player].Box:Remove()
+			espCache[player].Name:Remove()
+			espCache[player].Line:Remove()
+		end)
+		espCache[player] = nil
+	end
+end
+
+for _, p in ipairs(Players:GetPlayers()) do createDrawingESP(p) end
+Players.PlayerAdded:Connect(createDrawingESP)
+Players.PlayerRemoving:Connect(removeDrawingESP)
+
+local function isPlayerDowned(char)
+	if not char then return false end
+	if char:FindFirstChild("Downed") or char:GetAttribute("Downed") == true or char:GetAttribute("IsDowned") == true then return true end
+	local humanoid = char:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health <= 0 then return true end
+	return false
+end
+
+local lastUpdate = 0
+local frameCount = 0
+local currentFpsValue = 60
+
+RunService.RenderStepped:Connect(function(dt)
+	frameCount = frameCount + 1
+	local currentTime = tick()
+	if currentTime - lastUpdate >= 0.5 then
+		currentFpsValue = math.floor(frameCount / (currentTime - lastUpdate))
+		frameCount = 0
+		lastUpdate = currentTime
+	end
+
+	if fixLagToggled then
+		fpsText.Text = "Fps : " .. currentFpsValue
+		fpsText.Visible = true
+	else
+		fpsText.Visible = false
+	end
+
+	local activeColor = rainbowToggled and currentRainbowColor or customColors[currentColorIndex]
+	local downedCount = 0
+
+	for _, p in ipairs(Players:GetPlayers()) do
+		local data = espCache[p]
+		local char = p.Character
+		
+		if char and isPlayerDowned(char) then
+			downedCount = downedCount + 1
+		end
+
+		if data then
+			local targetPart = char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Head"))
+			
+			if char and targetPart then
+				local vector, onScreen = Camera:WorldToViewportPoint(targetPart.Position)
+				if onScreen then
+					local downed = isPlayerDowned(char)
+					local displayColor = downed and Color3.fromRGB(255, 50, 50) or activeColor
+					
+					local scaleFactor = 1700 / (vector.Z * Camera.FieldOfView)
+					local w = math.clamp(scaleFactor * 13, 14, 45)
+					local h = math.clamp(scaleFactor * 22, 22, 70)
+					
+					if espBoxToggled then
+						data.Box.Size = Vector2.new(w, h)
+						data.Box.Position = Vector2.new(vector.X - w / 2, vector.Y - h / 2)
+						data.Box.Color = displayColor
+						data.Box.Visible = true
+					else
+						data.Box.Visible = false
+					end
+					
+					if espNameToggled then
+						data.Name.Text = downed and ("(DOWNED) " .. p.Name) or p.Name
+						data.Name.Position = Vector2.new(vector.X, vector.Y - h / 2 - 15)
+						data.Name.Color = displayColor
+						data.Name.Visible = true
+					else
+						data.Name.Visible = false
+					end
+					
+					if espLineToggled then
+						data.Line.From = Vector2.new(Camera.ViewportSize.X / 2, 0)
+						data.Line.To = Vector2.new(vector.X, vector.Y)
+						data.Line.Color = displayColor
+						data.Line.Visible = true
+					else
+						data.Line.Visible = false
+					end
+				else
+					data.Box.Visible = false
+					data.Name.Visible = false
+					data.Line.Visible = false
+				end
+			else
+				data.Box.Visible = false
+				data.Name.Visible = false
+				data.Line.Visible = false
+			end
+		end
+	end
+
+	if espNumberToggled then
+		counterText.Text = tostring(#Players:GetPlayers())
+		if downedCount > 0 then
+			downedText.Text = " | Downed: " .. tostring(downedCount)
+			downedText.Visible = true
+		else
+			downedText.Visible = false
+		end
+		playerCounterFrame.Visible = true
+	else
+		playerCounterFrame.Visible = false
+	end
+end)
+
+-- GẮN SỰ KIỆN TOGGLE
+local function setupToggle(btn, circle, getState, setState, hideFunc)
+	btn.MouseButton1Click:Connect(function()
+		local state = not getState()
+		setState(state)
+		local targetPos = state and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+		local targetColor = state and Color3.fromRGB(80, 120, 255) or Color3.fromRGB(50, 50, 65)
+		local circleColor = state and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(200, 200, 210)
+		
+		TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = targetColor}):Play()
+		TweenService:Create(circle, TweenInfo.new(0.15), {Position = targetPos, BackgroundColor3 = circleColor}):Play()
+		
+		if not state and hideFunc then hideFunc() end
+	end)
+end
+
+setupToggle(button2, circle2, function() return espBoxToggled end, function(v) espBoxToggled = v end, function() for _, d in pairs(espCache) do d.Box.Visible = false end end)
+setupToggle(buttonName, circleName, function() return espNameToggled end, function(v) espNameToggled = v end, function() for _, d in pairs(espCache) do d.Name.Visible = false end end)
+setupToggle(button3, circle3, function() return espLineToggled end, function(v) espLineToggled = v end, function() for _, d in pairs(espCache) do d.Line.Visible = false end end)
+setupToggle(button4, circle4, function() return espNumberToggled end, function(v) espNumberToggled = v end, function() playerCounterFrame.Visible = false end)
+setupToggle(button5, circle5, function() return rainbowToggled end, function(v) rainbowToggled = v end)
+
+colorChangeBtn.MouseButton1Click:Connect(function()
+	currentColorIndex = currentColorIndex + 1
+	if currentColorIndex > #customColors then currentColorIndex = 1 end
+	colorChangeBtn.Text = "🎨 Đổi Màu ESP (" .. currentColorIndex .. "/" .. #customColors .. ")"
+	task.delay(1, function()
+		colorChangeBtn.Text = "🎨 Đổi Màu ESP"
+	end)
+end)
+
+fixLagBtn.MouseButton1Click:Connect(function()
+	fixLagToggled = not fixLagToggled
+	local targetPos = fixLagToggled and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+	local targetColor = fixLagToggled and Color3.fromRGB(80, 120, 255) or Color3.fromRGB(50, 50, 65)
+	local circleColor = fixLagToggled and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(200, 200, 210)
+	
+	TweenService:Create(fixLagBtn, TweenInfo.new(0.15), {BackgroundColor3 = targetColor}):Play()
+	TweenService:Create(circle6, TweenInfo.new(0.15), {Position = targetPos, BackgroundColor3 = circleColor}):Play()
+	
+	pcall(function()
+		if fixLagToggled then
+			Lighting.GlobalShadows = false
+			Lighting.FogEnd = 9e9
+			for _, v in ipairs(workspace:GetDescendants()) do
+				if v:IsA("BasePart") then v.Material = Enum.Material.SmoothPlastic v.Reflectance = 0
+				elseif v:IsA("Decal") or v:IsA("Texture") then v.Transparency = 1 end
+			end
+		else
+			fpsText.Visible = false
+		end
+	end)
+end)
+
+flyGuiBtn.MouseButton1Click:Connect(function()
+	pcall(function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Fly-gui-v3-78856"))() end)
+end)
+
+collapseButton.MouseButton1Click:Connect(function()
+	mainFrame.Visible = false
+	floatingButton.Text = " = ) "
+	floatingButton.Visible = true
+end)
+
+floatingButton.MouseButton1Click:Connect(function()
+	floatingButton.Visible = false
+	floatingButton.Text = "Pro"
+	mainFrame.Visible = true
+end)
+
+-- Kéo thả bảng menu
+local dragging, dragStart, startPos
+topBar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+		input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
+
+-- Kéo thả icon nổi
+local floatDragging, floatDragStart, floatStartPos
+floatingButton.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		floatDragging = true
+		floatDragStart = input.Position
+		floatStartPos = floatingButton.Position
+		input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then floatDragging = false end end)
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if floatDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - floatDragStart
+		floatingButton.Position = UDim2.new(floatStartPos.X.Scale, floatStartPos.X.Offset + delta.X, floatStartPos.Y.Scale, floatStartPos.Y.Offset + delta.Y)
+	end
+end)
